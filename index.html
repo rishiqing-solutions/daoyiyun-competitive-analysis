@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞品对比分析 | 日事清 对比 道一云</title>
+<style>
+  :root{
+    --blue:#2F6BFF; --purple:#6F74FF; --cyan:#7CD4FF;
+    --ink:#1A2540; --sub:#5A6B8C; --line:#E3EBFA;
+    --win:#EFF5FF; --lose:#F7F8FA;
+    --green:#0BB07B; --red:#D93025; --amber:#C77E00;
+    --redbg:#FDF0EF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#F2F7FF 0%,#EAF1FF 40%,#F5F9FF 100%);
+    padding:48px 24px 64px;
+  }
+  .page{max-width:1280px;margin:0 auto;}
+
+  .hero{
+    background:linear-gradient(120deg,#2F6BFF 0%,#4A6DFF 55%,#6F74FF 100%);
+    border-radius:24px; padding:56px 56px 52px; color:#fff;
+    position:relative; overflow:hidden;
+    box-shadow:0 18px 48px rgba(47,107,255,.28);
+  }
+  .hero::before{
+    content:""; position:absolute; right:-120px; top:-140px; width:420px; height:420px;
+    background:radial-gradient(circle,rgba(124,212,255,.45) 0%,rgba(124,212,255,0) 70%);
+  }
+  .hero::after{
+    content:""; position:absolute; left:36%; bottom:-180px; width:360px; height:360px;
+    background:radial-gradient(circle,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 70%);
+  }
+  .hero .tag{
+    display:inline-block; font-size:13px; letter-spacing:2px; font-weight:600;
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
+    padding:6px 16px; border-radius:100px; margin-bottom:22px;
+  }
+  .hero h1{font-size:44px; font-weight:700; letter-spacing:1px; line-height:1.3;}
+  .hero h1 .vs{
+    display:inline-block; font-size:20px; font-weight:600; vertical-align:middle;
+    background:rgba(255,255,255,.18); border-radius:10px; padding:4px 14px; margin:0 16px 6px;
+  }
+  .hero .sub{margin-top:14px; font-size:16px; color:#DCEBFF; letter-spacing:1px;}
+
+  .verdict{
+    margin-top:-26px; position:relative; z-index:2;
+    background:#fff; border-radius:18px; padding:26px 40px;
+    box-shadow:0 10px 34px rgba(31,63,140,.10);
+    display:flex; gap:28px; align-items:flex-start;
+    border:1px solid var(--line);
+  }
+  .verdict .icon{
+    flex:none; width:52px; height:52px; border-radius:14px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .verdict .icon svg{width:28px;height:28px;}
+  .verdict h3{font-size:17px; margin-bottom:8px; color:var(--blue); letter-spacing:1px;}
+  .verdict p{font-size:15px; line-height:1.9; color:var(--ink);}
+  .verdict p b{color:var(--blue);}
+
+  section{margin-top:56px;}
+  .sec-head{display:flex; align-items:center; gap:14px; margin-bottom:24px;}
+  .sec-head .bar{width:6px; height:26px; border-radius:3px;
+    background:linear-gradient(180deg,var(--blue),var(--cyan));}
+  .sec-head h2{font-size:26px; font-weight:700; letter-spacing:1px;}
+
+  .pos-grid{display:grid; grid-template-columns:1.15fr 1fr; gap:24px;}
+  .pos-card{border-radius:18px; padding:34px 36px; border:1px solid var(--line); background:#fff;}
+  .pos-card.win{
+    background:linear-gradient(150deg,#F0F6FF 0%,#E7F0FF 100%);
+    border:2px solid rgba(47,107,255,.55);
+    box-shadow:0 14px 38px rgba(47,107,255,.16);
+  }
+  .pos-card.lose-card{background:#FAFBFC; border:1px solid #E8ECF2;}
+  .pos-card .brand{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .pos-card .brand h3{font-size:30px; letter-spacing:1px;}
+  .win .brand h3{color:var(--blue);}
+  .lose-card .brand h3{color:#6B7A96;}
+  .pos-card .badge{font-size:12px; font-weight:600; padding:4px 12px; border-radius:100px; margin-left:auto;}
+  .win .badge{background:var(--blue); color:#fff;}
+  .lose-card .badge{background:#EDF0F5; color:var(--sub);}
+  .pos-card .desc{font-size:14.5px; line-height:1.95; color:var(--ink);}
+  .win .desc b{color:var(--blue);}
+  .lose-card .desc{color:#6B7A96;}
+  .pos-card ul{margin-top:16px; list-style:none;}
+  .pos-card li{font-size:14px; line-height:1.7; padding:7px 0 7px 26px; position:relative; color:var(--ink);}
+  .pos-card li::before{
+    content:""; position:absolute; left:2px; top:13px; width:14px; height:14px; border-radius:50%;
+    background-size:9px; background-position:center; background-repeat:no-repeat;
+  }
+  .win li::before{background-color:rgba(11,176,123,.14);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230BB07B' stroke-width='4'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E");}
+  .lose-card li::before{background-color:rgba(199,126,0,.14);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C77E00' stroke-width='3'%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");}
+  .lose-card li{color:var(--amber); font-weight:600;}
+
+  .matrix{
+    background:#fff; border-radius:18px; border:1px solid var(--line); overflow:hidden;
+    box-shadow:0 10px 30px rgba(31,63,140,.07);
+  }
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    font-size:15px; font-weight:700; padding:18px 20px; text-align:center;
+    background:#F6F9FF; border-bottom:2px solid var(--line); letter-spacing:1px;
+  }
+  thead th:first-child{text-align:left; width:32%;}
+  thead th.col-rsq{background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; position:relative;}
+  thead th.col-rsq .star{font-size:11px; font-weight:500; display:block; margin-top:3px; color:#CFE3FF; letter-spacing:2px;}
+  thead th.col-bd{color:#8A97B0; font-weight:600;}
+  tbody td{padding:15px 20px; font-size:14px; border-bottom:1px solid #EEF3FC; text-align:center; line-height:1.7;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody td:first-child{text-align:left;}
+  tbody td.col-rsq{background:var(--win); font-weight:500;}
+  tbody td.col-bd{background:#FAFBFC; color:#6B7A96;}
+  tbody tr:hover td{background:#FAFCFF;}
+  tbody tr:hover td.col-rsq{background:#E9F1FF;}
+  .cap-name{font-weight:600; font-size:15px;}
+  .cap-note{display:block; font-size:12.5px; color:var(--sub); margin-top:4px; font-weight:400; line-height:1.8;}
+  .chip{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; padding:4px 12px; border-radius:100px;}
+  .chip.full{background:rgba(11,176,123,.10); color:var(--green);}
+  .chip.part{background:rgba(199,126,0,.12); color:var(--amber);}
+  .chip::before{font-size:12px;}
+  .chip.full::before{content:"✔";}
+  .chip.part::before{content:"◐";}
+  .cell-note{display:block; font-size:12px; color:var(--sub); margin-top:5px; font-weight:400;}
+  .cell-note-amber{display:block; font-size:12px; color:var(--amber); margin-top:5px; font-weight:600;}
+  .cell-note-green{display:block; font-size:12px; color:var(--green); margin-top:5px; font-weight:700;}
+  .matrix-foot{padding:14px 22px; font-size:12.5px; color:var(--sub); background:#FAFCFF; border-top:1px solid var(--line); line-height:1.8;}
+
+  .ai-wrap{background:#fff; border-radius:18px; border:1px solid var(--line); box-shadow:0 10px 30px rgba(31,63,140,.07); padding:34px 32px 30px;}
+  .ai-chain{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .ai-step{background:linear-gradient(160deg,#F0F6FF,#E8F0FF); border:1.5px solid rgba(47,107,255,.35); border-radius:14px; padding:20px 16px 18px; position:relative;}
+  .ai-step:not(:last-child)::after{content:"→"; position:absolute; right:-15px; top:50%; transform:translateY(-50%); color:var(--blue); font-size:18px; font-weight:700; z-index:2;}
+  .ai-step .num{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; font-size:13px; font-weight:700; color:#fff; background:linear-gradient(135deg,var(--blue),var(--purple)); margin-bottom:10px;}
+  .ai-step h4{font-size:15.5px; margin-bottom:8px; color:var(--ink);}
+  .ai-step p{font-size:12.5px; line-height:1.8; color:#41506F;}
+  .ai-vs{margin-top:22px; background:#FBF6EC; border:1px dashed rgba(199,126,0,.45); border-radius:12px; padding:14px 20px; font-size:14px; line-height:1.8; display:flex; align-items:center; gap:12px; color:#5A4A22;}
+  .ai-vs .x{flex:none; width:30px; height:30px; border-radius:50%; background:rgba(199,126,0,.14); color:var(--amber); font-weight:800; font-size:16px; display:flex; align-items:center; justify-content:center;}
+  .ai-vs b{color:var(--blue);}
+  .ai-plus{margin-top:14px; font-size:13.5px; color:var(--sub); line-height:1.9;}
+  .ai-plus b{color:var(--blue);}
+
+  .insight-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .insight{background:#fff; border-radius:16px; border:1px solid var(--line); padding:28px 30px 26px; position:relative; overflow:hidden;}
+  .insight::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:linear-gradient(180deg,var(--blue),var(--cyan));}
+  .insight .no{font-size:13px; font-weight:700; color:var(--blue); letter-spacing:3px; margin-bottom:10px;}
+  .insight h3{font-size:18px; margin-bottom:14px; letter-spacing:.5px;}
+  .insight p{font-size:14px; line-height:2.0; color:#41506F;}
+  .insight p b{color:var(--ink);}
+  .insight .hl{margin-top:14px; background:#F3F8FF; border-radius:10px; padding:12px 16px; font-size:13.5px; line-height:1.9; color:var(--blue); font-weight:500; border:1px dashed rgba(47,107,255,.35);}
+
+  .bd-plain{color:#5A6484; font-weight:600;}
+  .rsq-price{font-size:16px; font-weight:700; color:var(--blue);}
+  .quote-bar{background:linear-gradient(120deg,var(--blue),var(--purple)); color:#fff; padding:17px 24px; text-align:center; font-size:15px; font-weight:600; letter-spacing:1px;}
+  .quote-bar b{color:#FFE9A8;}
+
+  .summary{
+    background:
+      radial-gradient(900px 420px at 88% -12%, rgba(124,212,255,.28), transparent 62%),
+      radial-gradient(760px 520px at -8% 112%, rgba(111,116,255,.45), transparent 62%),
+      linear-gradient(135deg,#17245F 0%,#23388F 48%,#2F5BE8 100%);
+    border-radius:24px; padding:62px 64px 56px; color:#fff;
+    box-shadow:0 24px 60px rgba(23,36,95,.35); position:relative; overflow:hidden;
+  }
+  .summary::before{content:""; position:absolute; inset:14px; border:1px solid rgba(255,255,255,.14); border-radius:16px; pointer-events:none;}
+  .sum-overline{display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:18px;}
+  .sum-overline i{height:1px; width:64px;}
+  .sum-overline i.l{background:linear-gradient(90deg,transparent,rgba(124,212,255,.85));}
+  .sum-overline i.r{background:linear-gradient(90deg,rgba(124,212,255,.85),transparent);}
+  .sum-overline span{font-size:13px; letter-spacing:6px; color:#9FD8FF; font-weight:600;}
+  .summary h2{font-size:30px; text-align:center; letter-spacing:2px; margin-bottom:16px;}
+  .summary .lead{text-align:center; font-size:15px; color:rgba(255,255,255,.85); margin-bottom:34px; line-height:1.9;}
+  .loop{display:flex; justify-content:center; align-items:flex-start; margin:0 auto 34px; max-width:960px;}
+  .lp{display:flex; flex-direction:column; align-items:center; gap:10px; min-width:104px;}
+  .lp i{font-style:normal; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; background:rgba(255,255,255,.12); border:1px solid rgba(158,214,255,.65); color:#CFE9FF; box-shadow:0 0 20px rgba(124,212,255,.28);}
+  .lp span{font-size:15px; font-weight:600; letter-spacing:1px;}
+  .lp-line{flex:1; height:1px; margin-top:23px; min-width:26px; background:linear-gradient(90deg,rgba(124,212,255,.15),rgba(124,212,255,.8),rgba(124,212,255,.15));}
+  .sum-body{font-size:15px; line-height:2.15; color:rgba(255,255,255,.92); max-width:980px; margin:0 auto;}
+  .sum-body b{color:#fff; border-bottom:2px solid rgba(124,212,255,.8); padding-bottom:1px;}
+  .sum-cta{margin:32px auto 0; display:block; width:max-content; max-width:100%; background:#fff; color:#1D3FA8; border-radius:100px; padding:15px 38px; font-size:15px; font-weight:700; letter-spacing:1px; text-align:center; box-shadow:0 12px 30px rgba(8,18,58,.4);}
+
+  .refnote{margin-top:34px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 28px; font-size:13px; line-height:2.0; color:var(--sub); text-align:center;}
+
+  @media (max-width:960px){
+    .pos-grid,.insight-grid{grid-template-columns:1fr;}
+    .hero{padding:38px 28px;}
+    .hero h1{font-size:28px;}
+    .verdict{flex-direction:column; padding:24px;}
+    .ai-chain{grid-template-columns:1fr 1fr;}
+    .ai-step:not(:last-child)::after{display:none;}
+    .summary{padding:40px 26px;}
+    .loop{flex-wrap:wrap; gap:16px;}
+    .lp-line{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 头部 -->
+  <div class="hero">
+    <span class="tag">选 型 参 考 · 竞 品 对 比 分 析</span>
+    <h1>日事清 <span class="vs">对比</span> 道一云</h1>
+    <div class="sub">数字办公入口，还是执行管理入口——侧重不同，选择不同</div>
+  </div>
+
+  <!-- 核心结论 -->
+  <div class="verdict">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5z"/></svg>
+    </div>
+    <div>
+      <h3>核心结论</h3>
+      <p>道一云更适合以企业微信为统一入口建设数字办公和业务应用；日事清更适合把目标、项目、任务、日程和复盘变成员工每天持续使用的执行链路。道一云的设计重心是<b>企业微信生态里的审批、门户、考勤、人事、合同、费控和低代码应用</b>——帮企业在企微里完成办公和业务访问；日事清的设计重心是<b>负责人、截止时间、每日任务、逾期督办、日报复盘、绩效依据</b>——帮员工每天看目标、项目、任务、逾期和复盘。前者强在办公生态和应用建设，后者强在事情推进和管理闭环，且<b>支持按功能、版本和团队需求灵活购买，不同阶段选择不同方案</b>。</p>
+    </div>
+  </div>
+
+  <!-- 一、产品定位 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>一、产品定位对比</h2></div>
+    <div class="pos-grid">
+      <div class="pos-card win">
+        <div class="brand">
+          <h3>日事清</h3>
+          <span class="badge">目标与执行管理平台</span>
+        </div>
+        <p class="desc">面向成长型企业的全链路管理平台，主打 <b>OKR、任务、日程、项目推进</b>，把目标、项目、任务、流程、台账、绩效、复盘做成现成的管理产品，适合盯进度、落地目标。企业微信、钉钉、飞书三大平台均可使用，1300 万+ 个人用户用日事清做时间管理。</p>
+        <ul>
+          <li>执行是标签：任务责任到人、日程按轻重缓急自动呈现、督办结果自动统计，事情推进到底</li>
+          <li>审批和执行是一个闭环：流程批完自动生成执行任务，有人干、有人追、有记录</li>
+          <li>不绑定单一办公生态：企业微信、钉钉、飞书都能用，换办公平台管理系统和数据不用动</li>
+          <li>除软件费用外没有额外费用：服务期内不设流程发起数量、任务数量、任务层级这类限制性收费</li>
+        </ul>
+      </div>
+      <div class="pos-card lose-card">
+        <div class="brand">
+          <h3>道一云</h3>
+          <span class="badge">企微数字办公平台</span>
+        </div>
+        <p class="desc">企业微信生态服务商（腾讯战略投资），提供 OA、HR、CRM、七巧低代码、费控报销、云大学等成熟办公应用，企微生态集成深度领先，审批、门户、考勤、人事、合同、客户联系等办公场景覆盖齐全。选型时有几个侧重差异值得关注：</p>
+        <ul>
+          <li>设计重心围绕企微办公：审批、考勤、人事、费控等为成熟标准应用，项目执行和目标管理的产品形态与独立执行管理平台不同</li>
+          <li>员工的办公入口在企业微信里统一，但目标、项目、任务、逾期和复盘是否有独立高频执行工作台，需演示确认</li>
+          <li>深度绑定企业微信生态，企微场景体验好；用钉钉、飞书的团队需确认适配范围</li>
+          <li>部分能力按量收费：自动任务 4,998 元/10 个/年、自动提醒 2,998 元/10 个/年、表单 998 元/10 张/年</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二、能力全景对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>二、能力全景对比矩阵：侧重办公生态，还是侧重执行管理</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>能力模块</th>
+            <th class="col-rsq">日事清<span class="star">开 箱 即 用</span></th>
+            <th class="col-bd">道一云（企微办公平台）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">目标管理（OKR / 经营指标）</span><span class="cap-note">年初定的方向，年中年底能看到落在了谁身上、落到了什么程度</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">现成 OKR 体系，目标直连项目、任务与绩效，完成自动推进度</span></td>
+            <td class="col-bd"><span class="chip part">可实现</span><span class="cell-note-amber">可通过七巧低代码搭建目标看板，产品形态与独立 OKR 产品不同，目标对齐与自动评分机制需自行设计</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">任务与日程</span><span class="cap-note">每个人知道今天该干什么，派下去的活追得回来</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">任务是全平台核心对象，统一承接目标、项目、流程和临时工作；四象限日程按轻重缓急自动呈现</span></td>
+            <td class="col-bd"><span class="chip part">标准应用</span><span class="cell-note-amber">云任务、工作日志为标准应用；跨应用任务统一汇集到个人执行工作台，需确认产品覆盖程度</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">项目管理</span><span class="cap-note">管理者一眼看清每个项目到哪一步、卡在哪、风险在哪</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">原生项目管理能力，WBS、甘特图、看板、统计报表开箱即用，30+ 行业模板直接套用</span></td>
+            <td class="col-bd"><span class="chip part">可搭建</span><span class="cell-note-amber">七巧低代码可搭建项目应用（含甘特图组件），灵活度高；项目管理的产品定位与独立项目管理平台不同</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">审批与流程</span><span class="cap-note">制度落在系统里，执行不走样，每一步有记录</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">事务流程 + 审批流程，流程结果直接进入责任人任务、催办提醒、验收复盘</span></td>
+            <td class="col-bd"><span class="chip part">核心能力</span><span class="cell-note-amber">OA 审批是成熟标准应用，企微审批体验好；审批通过后继续转任务、进入日程、催办、验收和复盘的执行闭环需确认产品联动方式</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">协同办公（考勤 / 人事 / 费控）</span><span class="cap-note">企业日常办公场景在线化</span></td>
+            <td class="col-rsq"><span class="chip part">侧重不同</span><span class="cell-note">日事清侧重执行管理，考勤、人事、费控等办公应用需结合企微或钉钉原生能力</span></td>
+            <td class="col-bd"><span class="chip part">核心能力</span><span class="cell-note-amber">考勤、人事、合同、费控报销、云大学等为成熟标准应用，企微办公场景覆盖齐全</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">业务数据与台账</span><span class="cap-note">业务数据沉淀为公司资产，人员变动带不走</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">现成台账模板，与任务、流程、绩效关联使用，数据变动自动触发责任分配与日程提醒</span></td>
+            <td class="col-bd"><span class="chip part">可搭建</span><span class="cell-note-amber">七巧表单可搭建台账应用，灵活度高；表单数量按版本限额（标准版 300 张），超出增购</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">绩效管理（KPI / PBC / 360）</span><span class="cap-note">干得好坏，系统里有账</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">KPI、PBC、360、BSC 多种考评方式产品化，与目标、任务、复盘数据原生关联</span></td>
+            <td class="col-bd"><span class="chip part">可实现</span><span class="cell-note-amber">HR 应用含人事考核功能，也可通过低代码搭建；与任务执行数据的自动关联需确认产品联动方式</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">复盘与汇报</span><span class="cap-note">过程留痕、经验沉淀，新人照着打法上手</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">现成日报 / 周报 / 月报体系 + 复盘统计，管理者在线审核打分</span></td>
+            <td class="col-bd"><span class="chip part">标准应用</span><span class="cell-note-amber">工作日志可定时提醒和自动汇总；复盘审核打分与执行数据的关联需确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">智能与自动化</span><span class="cap-note">管理动作由系统代劳，管理水平不再依赖个别能人</span></td>
+            <td class="col-rsq"><span class="chip full">深度集成</span><span class="cell-note">智能助理覆盖 OKR 草拟、秒建项目、日报复盘、管理评分；自动化引擎开箱即用、不限规则条数</span></td>
+            <td class="col-bd"><span class="chip part">侧重不同</span><span class="cell-note-amber">AI 侧重企微办公、知识问答、流程和业务应用；自动任务和自动提醒按个数限量收费</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">平台适配</span><span class="cap-note">公司用什么办公软件，工具就得跟得上</span></td>
+            <td class="col-rsq"><span class="chip full">三平台通用</span><span class="cell-note">企业微信、钉钉、飞书，另有网页端与手机客户端，换平台数据带着走</span></td>
+            <td class="col-bd"><span class="chip part">企微生态</span><span class="cell-note-amber">企业微信生态集成深度领先，企微场景体验好；钉钉、飞书平台的支持范围需确认</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="matrix-foot">✔ 开箱即用（现成管理产品）／ ◐ 标准应用 / 可搭建 / 可实现（能力存在，产品形态或联动方式与独立管理平台不同）。双方均分版本提供功能，选型时请以同版本口径对照。</div>
+    </div>
+  </section>
+
+  <!-- 三、设计重心对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>三、设计重心对比：办公入口与执行入口</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比口径</th>
+            <th class="col-rsq">日事清<span class="star">推 执 行</span></th>
+            <th class="col-bd">道一云（管办公）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">设计重心</span></td>
+            <td class="col-rsq"><span class="rsq-price">负责人、截止时间、每日任务、逾期督办、日报复盘</span><span class="cell-note-green">围绕"谁来做、什么时候做完、做得怎么样"展开</span></td>
+            <td class="col-bd"><span class="bd-plain">企微消息、组织、审批、门户、考勤、人事、业务应用</span><span class="cell-note-amber">围绕"在企业微信里完成办公和业务访问"展开</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">员工每天看到什么</span></td>
+            <td class="col-rsq"><span class="rsq-price">目标、项目、任务、逾期、复盘</span><span class="cell-note-green">打开工作台就知道今天该干什么、哪些事逾期了</span></td>
+            <td class="col-bd"><span class="bd-plain">审批待办、公告、应用入口、消息通知</span><span class="cell-note-amber">帮企业在企微里完成审批、办公和应用访问</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">审批之后</span></td>
+            <td class="col-rsq"><span class="rsq-price">审批通过自动生成执行任务</span><span class="cell-note-green">有人干、有人追、有催办、有验收、有复盘</span></td>
+            <td class="col-bd"><span class="bd-plain">审批流程完成，数据留在 OA</span><span class="cell-note-amber">后续执行跟进与复盘闭环的联动方式需确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">擅长的事</span></td>
+            <td class="col-rsq"><span class="rsq-price">管目标、管项目推进、管员工每天的执行</span><span class="cell-note-green">目标 → 项目 → 任务 → 流程 → 复盘 → 绩效</span></td>
+            <td class="col-bd"><span class="bd-plain">在企微里建设数字办公和业务应用体系</span><span class="cell-note-amber">审批、门户、考勤、人事、合同、费控、低代码应用</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">平台适配</span></td>
+            <td class="col-rsq"><span class="rsq-price">企业微信、钉钉、飞书三大平台</span><span class="cell-note-green">换办公平台，管理系统和数据不用动</span></td>
+            <td class="col-bd"><span class="bd-plain">企业微信生态深度集成</span><span class="cell-note-amber">企微场景体验领先，其他平台支持范围需确认</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 四、六个关键维度逐项看 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>四、六个关键维度，看清侧重差异</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>管理维度</th>
+            <th class="col-rsq">日事清<span class="star">开 箱 即 用</span></th>
+            <th class="col-bd">道一云（企微办公平台）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">项目管理</span><span class="cap-note">项目按方法论推进，风险可追踪、进度可统计</span></td>
+            <td class="col-rsq"><span class="chip full">原生产品能力</span><span class="cell-note">WBS 分解、甘特图、看板、统计报表、风险管理、项目复盘，30+ 行业模板直接套用</span></td>
+            <td class="col-bd"><span class="chip part">低代码可搭建</span><span class="cell-note-amber">七巧可搭建项目应用（含甘特图组件），灵活度高；项目管理的产品定位与独立执行管理平台不同</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">任务（高频执行入口）</span><span class="cap-note">任务派下去只是开始，关键是能不能追回来</span></td>
+            <td class="col-rsq"><span class="chip full">全平台核心对象</span><span class="cell-note">任务统一承接目标、项目、流程和临时工作，自动汇入个人日程；员工打开工作台就是执行入口</span></td>
+            <td class="col-bd"><span class="chip part">标准应用</span><span class="cell-note-amber">云任务为标准应用；任务是否为产品主入口，员工是否有统一日程和高频执行工作台，需演示确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">审批与流程</span><span class="cap-note">批完有人干、有人追，事情不断线</span></td>
+            <td class="col-rsq"><span class="chip full">执行导向</span><span class="cell-note">审批通过自动生成执行任务，督办结果自动统计——审批接着执行，验收接着复盘</span></td>
+            <td class="col-bd"><span class="chip part">办公导向</span><span class="cell-note-amber">OA 审批成熟，企微审批体验好；审批后继续转任务、进入日程、催办、验收和复盘的执行闭环需确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">绩效考核</span><span class="cap-note">考核规则、发起评分、结果校准，全员考核流程在线</span></td>
+            <td class="col-rsq"><span class="chip full">产品化</span><span class="cell-note">KPI、PBC、360、BSC 多种考评方式已产品化，考核指标与目标完成度、任务执行、复盘评分原生关联</span></td>
+            <td class="col-bd"><span class="chip part">可实现</span><span class="cell-note-amber">HR 应用含人事考核功能，也可通过低代码搭建；产品形态与独立绩效管理产品不同，与执行过程数据的联动需确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">复盘与汇报</span><span class="cap-note">过程留痕、审核打分、经验沉淀</span></td>
+            <td class="col-rsq"><span class="chip full">现成体系</span><span class="cell-note">日报 / 周报 / 月报 + 智能汇总 + 管理者在线审核打分，汇报数据与任务自动打通</span></td>
+            <td class="col-bd"><span class="chip part">标准应用</span><span class="cell-note-amber">工作日志可定时提醒和自动汇总；复盘审核打分与执行数据的关联需确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">人工智能</span><span class="cap-note">让系统替人完成重复的管理动作</span></td>
+            <td class="col-rsq"><span class="chip full">面向管理链路</span><span class="cell-note">智能助理覆盖 OKR 草拟、秒建项目、任务拆解、日报复盘、管理评分——面向把事情推进完</span></td>
+            <td class="col-bd"><span class="chip part">面向企微办公</span><span class="cell-note-amber">AI 侧重企微办公、知识问答、流程和业务应用——面向在企微里更高效地完成办公</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 五、人工智能链路 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>五、人工智能：两种方向的智能</h2></div>
+    <div class="ai-wrap">
+      <p style="font-size:15px; color:var(--sub); margin-bottom:22px; line-height:1.9;">日事清的智能助理面向<b style="color:var(--blue)">管理执行链路</b>，覆盖从定目标到连绩效的全过程：</p>
+      <div class="ai-chain">
+        <div class="ai-step">
+          <span class="num">1</span>
+          <h4>项目创建</h4>
+          <p>上传表格秒建项目，自动识别生成项目结构；描述需求即可生成项目模板</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">2</span>
+          <h4>目标与任务拆解</h4>
+          <p>一键生成 OKR 草稿，自动拆解 KR 为可执行任务，实时诊断目标质量</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">3</span>
+          <h4>日报总结</h4>
+          <p>复盘自动汇总为团队日报，风险与计划即时提炼，定时推送到群，管理者秒懂全局</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">4</span>
+          <h4>复盘审核</h4>
+          <p>日报、周报、月报智能复盘，管理者可在线审核打分，反馈当天闭环</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">5</span>
+          <h4>评分判定</h4>
+          <p>智能判分、审核打分，评分结果可接入绩效考核</p>
+        </div>
+      </div>
+      <div class="ai-vs">
+        <span class="x">◐</span>
+        <span>道一云 AI 侧重<b>企微办公、知识问答、流程和业务应用</b>——帮企业在企微里更高效地完成办公和业务操作；<b>日事清的智能助理面向管理链路本身</b>——OKR 草拟、秒建项目、日报复盘、管理评分，覆盖定目标到连绩效的全程。两者面向的管理动作不同：一个帮你管办公，一个帮你推执行。日事清智能助理开箱即用、不限条数；道一云自动任务和自动提醒按个数限量收费。</span>
+      </div>
+      <p class="ai-plus">日事清配套的<b>自动化引擎</b>同样开箱即用：提醒、催办、状态流转、定期检查覆盖任务、计划、数据表、流程全场景，不需要按个数买配额。</p>
+    </div>
+  </section>
+
+  <!-- 六、四个常见场景 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>六、四个常见场景，看清选型关键</h2></div>
+    <div class="insight-grid">
+      <div class="insight">
+        <div class="no">场 景 01</div>
+        <h3>办公入口和执行入口，哪个是你的核心需求</h3>
+        <p>道一云帮企业在企业微信里建设统一的数字办公入口——审批、门户、考勤、人事、费控、应用访问。日事清帮员工每天看到<b>目标进度、项目状态、今日任务、逾期提醒和复盘待办</b>。两者解决的问题不同：一个让办公场景在企微里跑通，一个让执行动作每天发生。如果团队核心诉求是落地目标、盯住项目、管好每个人每天的任务，日事清是更直接的选择。</p>
+        <div class="hl">如果你的团队不只需要一个办公入口，还需要员工每天打开就知道"今天该干什么、哪些事逾期了"，那你需要的正是执行管理入口。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场 景 02</div>
+        <h3>审批批完了，后面谁来盯</h3>
+        <p>道一云的 OA 审批在企微里体验成熟。但审批通过代表的是"这件事被批准了"，后面还有一串管理动作：<b>谁来执行、什么时候完成、逾期了系统会不会催、完成后有没有复盘</b>。日事清的差异在于：审批通过自动生成执行任务，持续催办、验收和复盘——审批管的是"批不批"，日事清接的是"谁来完成"。</p>
+        <div class="hl">如果你的团队不只需要审批跑通，还需要审批之后有人接手、有人追踪、有结果闭环，那你需要的正是审批与执行打通的管理方式。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场 景 03</div>
+        <h3>管理体系想尽快跑起来</h3>
+        <p>道一云的办公应用和低代码平台可以搭建多种业务系统。但如果团队当前更需要的是<b>一套马上能用的目标—项目—任务—复盘—绩效体系</b>，日事清的产品化管理对象可以直接套用行业模板，业务人员改改就能用，实施培训包含在方案内，上线首周就能跑。</p>
+        <div class="hl">如果你的团队需要快速建立执行管理体系、全员尽快用起来，那你需要的正是现成的管理产品。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场 景 04</div>
+        <h3>投入要算总账</h3>
+        <p>道一云的公开价格页未展示具体金额（按人数购买 / 购买咨询），选型时需要逐项确认：<b>标准应用费用、低代码平台费用、企微接口或增值服务费用、实施和定制费用</b>，以及自动任务（4,998 元/10 个/年）、自动提醒（2,998 元/10 个/年）等用量增购。日事清按人数档和版本报价，除软件费用外没有额外费用，客户成功、实施与培训包含在方案内。</p>
+        <div class="hl">如果你希望报价当场算清楚、后续不用为用量和服务反复加钱，那你需要的正是费用透明、无隐性成本的方案。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 七、投入成本对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>七、从报价到总账：投入成本对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">开 箱 即 用</span></th>
+            <th class="col-bd">道一云（企微办公平台）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">报价透明度</span></td>
+            <td class="col-rsq"><span class="rsq-price">按团队人数档和版本报价</span><span class="cell-note-green">一口价可测算，当场算得清预算</span></td>
+            <td class="col-bd"><span class="bd-plain">公开价格页未展示具体金额</span><span class="cell-note-amber">按人数购买 / 购买咨询，选型测算需逐项确认</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">费用构成</span></td>
+            <td class="col-rsq"><span class="rsq-price">一个产品一份合同，模块按需开通</span><span class="cell-note-green">除软件费用外没有额外费用</span></td>
+            <td class="col-bd"><span class="bd-plain">标准应用 + 低代码平台 + 企微增值服务</span><span class="cell-note-amber">不同模块可能分别计费，需确认组合方式</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">用量成本</span></td>
+            <td class="col-rsq"><span class="rsq-price">服务期内不设流程、任务数量限制</span></td>
+            <td class="col-bd"><span class="bd-plain">表单、附件、自动提醒、自动任务按版本限额</span><span class="cell-note-amber">超出增购：表单 998 元/10 张/年、自动提醒 2,998 元/10 个/年、自动任务 4,998 元/10 个/年</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">服务成本</span></td>
+            <td class="col-rsq"><span class="rsq-price">客户成功 + 实施 + 培训包含在方案内</span><span class="cell-note-green">提供模板代搭建与数据导入支持</span></td>
+            <td class="col-bd"><span class="bd-plain">深度服务按顾问包收费</span><span class="cell-note-amber">星耀顾问包 12,999 元/年（1 对 1 技术顾问、上门 1 人/天不含差旅）</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">平台成本</span></td>
+            <td class="col-rsq"><span class="rsq-price">企业微信、钉钉、飞书三平台通用</span><span class="cell-note-green">换办公平台，系统和数据不用推倒重来</span></td>
+            <td class="col-bd"><span class="bd-plain">依托企业微信生态</span><span class="cell-note-amber">企微场景体验领先，换平台需重新评估</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="quote-bar">表内为双方公开信息、按各自口径对照——联系日事清顾问，获取<b>专属折扣</b>与一对一方案测算：16710862037</div>
+    </div>
+  </section>
+
+  <!-- 八、服务与落地保障对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>八、服务与落地保障对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">开 箱 即 用</span></th>
+            <th class="col-bd">道一云（企微办公平台）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">服务侧重</span><span class="cap-note">服务团队帮你做的事</span></td>
+            <td class="col-rsq"><span class="rsq-price">帮你把管理场景落下去</span><span class="cell-note-green">目标拆解、流程搭建、绩效方案，各部门有人带着用起来</span></td>
+            <td class="col-bd"><span class="bd-plain">以应用部署与产品配置为主</span><span class="cell-note-amber">产品落地推进、课程培训为顾问包内容，按档收费</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">服务配置</span><span class="cap-note">什么档位的客户能得到什么服务</span></td>
+            <td class="col-rsq"><span class="rsq-price">按方案与版本配置客户成功、实施与培训服务</span><span class="cell-note-green">提供模板代搭建与数据导入支持，服务群 7×8 小时响应</span></td>
+            <td class="col-bd"><span class="bd-plain">1 对 1 技术顾问为星耀顾问包起配置</span><span class="cell-note-amber">12,999 元/年起，上门服务 1 人/天且不含差旅</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">落地关键点</span><span class="cap-note">系统能不能真的用起来</span></td>
+            <td class="col-rsq"><span class="rsq-price">交付时就是能跑的管理系统</span><span class="cell-note-green">多部门管理场景的落地经验，不留"半成品"</span></td>
+            <td class="col-bd"><span class="bd-plain">多应用组合的配置与衔接主要靠客户投入</span><span class="cell-note-amber">效果取决于各应用的联动设计</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 九、总结 -->
+  <section>
+    <div class="summary">
+      <div class="sum-overline"><i class="l"></i><span>选 型 结 论</span><i class="r"></i></div>
+      <h2>九、管理闭环，一次到位</h2>
+      <p class="lead">道一云擅长以企业微信为入口建设数字办公体系，日事清擅长帮企业建立可执行的管理链路——管理者真正要闭环的是一整条链路：</p>
+      <div class="loop">
+        <div class="lp"><i>壹</i><span>看清目标</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>贰</i><span>管住项目</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>叁</i><span>盯住任务</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>肆</i><span>沉淀复盘</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>伍</i><span>连接绩效</span></div>
+      </div>
+      <p class="sum-body">办公应用可以解决"流程在哪里跑"的问题，但管理者更关心的是"事情有没有推进到位"。日事清把管理动作直接串成链路：年度战略拆成部门与个人目标，目标拆成项目、项目落到任务、任务嵌入流程、审批接着执行，执行过程有督办和自动化盯着、日报周报智能汇总审核、最终结果可作为考核依据、经验留在复盘里——<b>方向有人扛、过程有人盯、结果算得清、经验留得下</b>。计划、任务、流程、台账、复盘已经是现成对象，业务人员直接改模板就能用；除软件费用外没有额外费用。企业微信、钉钉、飞书三大平台都能用，还有客户成功团队从管理场景出发全程陪跑落地。</p>
+      <div class="sum-cta">最终方案与销售折扣，请联系日事清顾问：16710862037</div>
+    </div>
+    <div class="refnote">本次对比参考了双方官网、产品定价页、官方帮助文档与社区、公开报道等多个公开数据源整理，功能与价格以各自官方当前版本为准。如有疏漏，或因产品升级导致信息变化，欢迎指出，我们将第一时间核实更新。</div>
+  </section>
+
+</div>
+</body>
+</html>
